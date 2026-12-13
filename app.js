@@ -12,8 +12,8 @@
   const SESSION_KEY = 'quiz_mania_tma_session_v1';
   const LEGACY_STORAGE_KEY = 'quiz_mania_tma_state_v1';
 
-  const SUPABASE_URL = 'https://xjsqxnnopujeooflcin.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable__fUGdSxdNSEzHxlpRVqK_Q_HFieEDNQ';
+  const SUPABASE_URL = 'https://vfsxdjtsldsywkxnvssp.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DigwC1O3XJAffqfbcx7HKA_x9Y7Ttrb';
   const LEADERBOARD_TABLE = 'leaderboard_scores';
 
   const supabaseClient =
