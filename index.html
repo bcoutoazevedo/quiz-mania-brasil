@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Quiz Mania • Telegram Mini App</title>
+
+  <!-- Integração oficial do Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Fonte moderna otimizada para leitura mobile -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabeçalho fixo com perfil do jogador e saldo -->
+    <header class="top-bar" id="top-bar">
+      <div class="user-pill">
+        <div class="avatar-wrap" id="user-avatar-wrap">
+          <img id="user-avatar" src="" alt="Avatar do jogador" class="avatar-img hidden" />
+          <span id="user-avatar-fallback" class="avatar-fallback">V</span>
+        </div>
+        <div class="user-meta">
+          <span class="user-greeting">Olá,</span>
+          <strong id="user-name" class="user-name">Visitante</strong>
+        </div>
+      </div>
+
+      <div class="coin-pill" title="Saldo total de moedas/pontos">
+        <span class="coin-icon" aria-hidden="true">🪙</span>
+        <span id="total-coins">0</span>
+      </div>
+    </header>
+
+    <div class="auth-strip" id="auth-strip">
+      <span id="auth-status-text" class="auth-status-text">Sessão local ativa</span>
+      <button id="btn-open-auth" class="auth-link-btn" type="button">Entrar / Trocar conta</button>
+    </div>
+    <!-- Conteúdo principal das telas -->
+    <main class="main-content">
+      <!-- TELA INICIAL -->
+      <section id="screen-home" class="screen active" aria-label="Tela Inicial">
+        <div class="hero-card">
+          <div class="hero-badge">⚡ Desafio Diário</div>
+          <h1 class="hero-title">Quiz Mania Brasil</h1>
+          <p class="hero-subtitle">
+            Responda 10 perguntas em 15s, proteja suas 3 vidas e suba no Ranking!
+          </p>
+          <div class="hero-stats">
+            <div class="stat-chip">
+              <span class="stat-label">Melhor Partida</span>
+              <strong id="best-score-home">0 pts</strong>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-label">Partidas</span>
+              <strong id="games-played-home">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2>Escolha uma Categoria</h2>
+          <span class="section-hint">10 perguntas por partida</span>
+        </div>
+
+        <div id="category-grid" class="category-grid" role="radiogroup" aria-label="Categorias de Quiz">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+
+        <button id="btn-play" class="btn btn-primary btn-xl pulse-glow" type="button">
+          <span>Jogar Agora</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+      </section>
+
+      <!-- TELA DO QUIZ -->
+      <section id="screen-quiz" class="screen" aria-label="Tela do Quiz">
+        <div class="quiz-hud">
+          <div class="lives-box" id="lives-container" aria-label="Vidas restantes">
+            <!-- 3 corações renderizados via JS -->
+          </div>
+
+          <div class="question-counter" id="question-counter">1 / 10</div>
+
+          <div class="timer-pill" id="timer-pill">
+            <span aria-hidden="true">⏱️</span>
+            <span id="timer-text">15s</span>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-label="Progresso da partida">
+          <div id="progress-bar" class="progress-fill" style="width: 10%;"></div>
+        </div>
+
+        <div class="quiz-score-bar">
+          <span id="quiz-category-badge" class="category-tag">Conhecimentos Gerais</span>
+          <span class="live-score">Pontos: <strong id="match-score">0</strong></span>
+        </div>
+
+        <article class="question-card">
+          <h2 id="question-text" class="question-text">Carregando pergunta...</h2>
+        </article>
+
+        <div id="options-list" class="options-list" role="group" aria-label="Alternativas">
+          <!-- 4 botões de alternativas -->
+        </div>
+
+        <div class="quiz-powerups">
+          <button id="btn-fifty-fifty" class="btn btn-reward btn-sm" type="button">
+            <span class="reward-badge">🎬 AD</span>
+            <span>Eliminar 2 Alternativas (50/50)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- TELA DE RESULTADO -->
+      <section id="screen-result" class="screen" aria-label="Tela de Resultado">
+        <div class="result-card">
+          <div id="result-emoji" class="result-emoji" aria-hidden="true">🏆</div>
+          <h2 id="result-title" class="result-title">Mandou bem!</h2>
+          <p id="result-subtitle" class="result-subtitle">Confira seu desempenho na partida</p>
+
+          <div class="result-score-box">
+            <span class="result-score-label">Pontuação Final</span>
+            <strong id="final-score" class="result-score-value">0</strong>
+            <span id="doubled-tag" class="doubled-tag hidden">2x APLICADO!</span>
+          </div>
+
+          <div class="result-metrics">
+            <div class="metric-item">
+              <span class="metric-label">Acertos</span>
+              <strong id="final-correct">0 / 10</strong>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Precisão</span>
+              <strong id="final-accuracy">0%</strong>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Vidas</span>
+              <strong id="final-lives">3 ❤️</strong>
+            </div>
+          </div>
+
+          <button id="btn-double-points" class="btn btn-reward btn-lg" type="button">
+            <span class="reward-badge">🎬 AD</span>
+            <span>Dobrar Pontos (2x)</span>
+          </button>
+
+          <div class="result-actions">
+            <button id="btn-challenge" class="btn btn-telegram btn-lg" type="button">
+              <span>📣 Desafiar Amigo</span>
+            </button>
+            <button id="btn-play-again" class="btn btn-primary btn-lg" type="button">
+              <span>🔄 Jogar Novamente</span>
+            </button>
+            <button id="btn-back-home" class="btn btn-ghost" type="button">
+              <span>Voltar ao Início</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELA DE RANKING (LEADERBOARD) -->
+      <section id="screen-ranking" class="screen" aria-label="Ranking Top 10">
+        <div class="ranking-header">
+          <h2>🏆 Top 10 Jogadores</h2>
+          <p>Sua pontuação acumulada compete com os melhores do Brasil.</p>
+        </div>
+
+        <div id="user-rank-banner" class="user-rank-banner">
+          <!-- Posição destacada do jogador -->
+        </div>
+
+        <ol id="leaderboard-list" class="leaderboard-list">
+          <!-- Top 10 renderizado via JS -->
+        </ol>
+      </section>
+    </main>
+
+    <!-- Navegação inferior estilo Telegram Mini App -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Navegação principal">
+      <button class="nav-item active" data-tab="home" id="nav-home" type="button">
+        <span class="nav-icon" aria-hidden="true">🏠</span>
+        <span class="nav-label">Início</span>
+      </button>
+      <button class="nav-item" data-tab="ranking" id="nav-ranking" type="button">
+        <span class="nav-icon" aria-hidden="true">🏆</span>
+        <span class="nav-label">Ranking</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL DE SEGUNDA CHANCE (+1 VIDA EXTRA) -->
+  <div id="modal-second-chance" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="second-chance-title">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">💔</div>
+      <h3 id="second-chance-title" class="modal-title">Suas vidas acabaram!</h3>
+      <p class="modal-desc">
+        Não desista agora! Assista a um anúncio rápido e ganhe <strong>+1 Vida Extra</strong> para continuar esta partida.
+      </p>
+      <button id="btn-extra-life" class="btn btn-reward btn-lg" type="button">
+        <span class="reward-badge">🎬 AD</span>
+        <span>+1 Vida Extra (Segunda Chance)</span>
+      </button>
+      <button id="btn-decline-life" class="btn btn-ghost" type="button">
+        Encerrar Partida
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DE ANÚNCIO RECOMPENSADO SIMULADO (5 SEGUNDOS) -->
+  <div id="modal-rewarded-ad" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ad-modal-title">
+    <div class="modal-card ad-card">
+      <div class="ad-top-row">
+        <span class="ad-pill">Patrocinado • Anúncio Recompensado</span>
+        <span id="ad-countdown" class="ad-countdown">5s</span>
+      </div>
+      <div class="ad-preview">
+        <div class="ad-spinner" aria-hidden="true"></div>
+        <h3 id="ad-modal-title">Carregando sua recompensa...</h3>
+        <p id="ad-modal-sub">Aguarde a contagem regressiva terminar para liberar seu bônus.</p>
+      </div>
+      <div class="ad-progress-track">
+        <div id="ad-progress-fill" class="ad-progress-fill"></div>
+      </div>
+      <p class="ad-sdk-note">Modo de simulação local (Pronto para AdsGram / Monetag)</p>
+    </div>
+  </div>
+  <!-- MODAL DE LOGIN (E-MAIL OU TELEFONE) -->
+  <div id="modal-auth" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card auth-card">
+      <h3 id="auth-modal-title" class="modal-title">Entrar ou Cadastrar</h3>
+      <p class="modal-desc">Use seu e-mail ou telefone para salvar seus pontos e seu ranking.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-auth-email" class="auth-tab active" type="button" data-mode="email">E-mail</button>
+        <button id="tab-auth-phone" class="auth-tab" type="button" data-mode="phone">Telefone</button>
+      </div>
+
+      <form id="form-auth-step1" class="auth-form">
+        <label class="auth-label" for="auth-name">Seu nome</label>
+        <input id="auth-name" class="auth-input" type="text" placeholder="Ex.: Bruno" maxlength="40" required />
+
+        <div id="field-auth-email">
+          <label class="auth-label" for="auth-email">E-mail</label>
+          <input id="auth-email" class="auth-input" type="email" placeholder="seuemail@exemplo.com" />
+        </div>
+
+        <div id="field-auth-phone" class="hidden">
+          <label class="auth-label" for="auth-phone">Telefone (com DDD)</label>
+          <input id="auth-phone" class="auth-input" type="tel" placeholder="(21) 99999-9999" />
+        </div>
+
+        <p id="auth-error" class="auth-error hidden"></p>
+
+        <button id="btn-send-code" class="btn btn-primary btn-lg" type="submit">
+          Continuar
+        </button>
+      </form>
+
+      <form id="form-auth-step2" class="auth-form hidden">
+        <p class="modal-desc">
+          Código de verificação (simulado): <strong id="auth-demo-code">000000</strong>
+        </p>
+        <label class="auth-label" for="auth-code-input">Digite o código de 6 dígitos</label>
+        <input id="auth-code-input" class="auth-input auth-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" />
+        <p id="auth-code-error" class="auth-error hidden"></p>
+
+        <button id="btn-confirm-code" class="btn btn-primary btn-lg" type="submit">
+          Confirmar e Entrar
+        </button>
+        <button id="btn-back-step1" class="btn btn-ghost" type="button">
+          Voltar
+        </button>
+      </form>
+
+      <div class="auth-footer-actions">
+        <button id="btn-guest-login" class="btn btn-ghost" type="button">
+          Continuar como Visitante
+        </button>
+        <button id="btn-close-auth" class="btn btn-ghost" type="button">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
